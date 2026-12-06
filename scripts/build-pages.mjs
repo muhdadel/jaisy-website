@@ -1,12 +1,12 @@
 /**
- * GitHub Pages cannot host Next.js Route Handlers. Copy `/api` aside for the
- * static export, then restore it so local `next dev` still has the form.
+ * GitHub Pages cannot host Route Handlers or cookie-gated admin pages.
+ * Park `/api` and `/admin` for the static export, then restore them.
  */
 import { spawnSync } from "node:child_process";
 import {
   cpSync,
   existsSync,
-  mkdirSync,
+  mkdtempSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -14,37 +14,42 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const root = process.cwd();
-const apiDir = join(root, "src", "app", "api");
-const backupDir = join(tmpdir(), "jaisy-api-pages-backup");
+const backupRoot = mkdtempSync(join(tmpdir(), "jaisy-pages-"));
+const parked = ["api", "admin"].map((name) => ({
+  dir: join(root, "src", "app", name),
+  backup: join(backupRoot, name),
+}));
 
-function parkApi() {
-  if (!existsSync(apiDir)) return;
-  rmSync(backupDir, { recursive: true, force: true });
-  mkdirSync(backupDir, { recursive: true });
-  cpSync(apiDir, backupDir, { recursive: true });
-  rmSync(apiDir, { recursive: true, force: true });
+function park() {
+  for (const item of parked) {
+    if (!existsSync(item.dir)) continue;
+    cpSync(item.dir, item.backup, { recursive: true });
+    rmSync(item.dir, { recursive: true, force: true });
+  }
 }
 
-function restoreApi() {
-  if (!existsSync(backupDir)) return;
-  rmSync(apiDir, { recursive: true, force: true });
-  mkdirSync(join(root, "src", "app"), { recursive: true });
-  cpSync(backupDir, apiDir, { recursive: true });
-  rmSync(backupDir, { recursive: true, force: true });
+function restore() {
+  for (const item of parked) {
+    if (!existsSync(item.backup)) continue;
+    rmSync(item.dir, { recursive: true, force: true });
+    cpSync(item.backup, item.dir, { recursive: true });
+  }
+  rmSync(backupRoot, { recursive: true, force: true });
 }
 
-parkApi();
-
-const result = spawnSync("npx", ["next", "build"], {
-  stdio: "inherit",
-  shell: true,
-  env: { ...process.env, GITHUB_PAGES: "true" },
-});
-
-restoreApi();
-
-if (result.status !== 0) {
-  process.exit(result.status ?? 1);
+let status = 1;
+try {
+  park();
+  const result = spawnSync("npx", ["next", "build"], {
+    stdio: "inherit",
+    shell: true,
+    env: { ...process.env, GITHUB_PAGES: "true", NEXT_PUBLIC_STATIC_EXPORT: "true" },
+  });
+  status = result.status ?? 1;
+} finally {
+  restore();
 }
+
+if (status !== 0) process.exit(status);
 
 writeFileSync(join(root, "out", ".nojekyll"), "");

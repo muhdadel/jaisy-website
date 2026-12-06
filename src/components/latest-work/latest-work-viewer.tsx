@@ -76,7 +76,7 @@ export function LatestWorkViewer({
           <div className="flex items-center justify-between gap-4 px-5 py-4 sm:px-8">
             <p className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-fg-subtle">
               Latest work
-              <span className="text-white/30">
+              <span className="text-white/55">
                 {" "}
                 · {String(index + 1).padStart(2, "0")} /{" "}
                 {String(projects.length).padStart(2, "0")}

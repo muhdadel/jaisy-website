@@ -8,21 +8,25 @@ import { VisionMissionSection } from "@/components/sections/vision/vision-missio
 import { WhySection } from "@/components/sections/why/why-section";
 import { LatestWorkOrb } from "@/components/latest-work/latest-work-orb";
 import { conceptPageDataFrom } from "@/lib/concepts/load";
-import { PRIMARY_CTA_LABEL } from "@/lib/content/site";
+import { showCapabilityMap } from "@/lib/data/home-sections";
 import { loadLatestWork } from "@/lib/latest-work";
 import {
   getAboutContent,
   getClients,
   getHeroContent,
+  getHomeSectionVisibility,
   getIndustries,
   getPlatformLinks,
   getPortfolioItems,
+  getPrimaryCtaLabel,
   getSectionCopy,
   getServices,
   getSiteSettings,
   getVisionMissionContent,
   getWhyPoints,
 } from "@/lib/data";
+
+export const revalidate = 60;
 
 /**
  * The only place the data layer is called. Every section below is a purely
@@ -43,6 +47,8 @@ export default async function HomePage() {
     platformLinks,
     copy,
     latestWork,
+    ctaLabel,
+    visible,
   ] = await Promise.all([
     getSiteSettings(),
     getHeroContent(),
@@ -56,6 +62,8 @@ export default async function HomePage() {
     getPlatformLinks(),
     getSectionCopy(),
     loadLatestWork(),
+    getPrimaryCtaLabel(),
+    getHomeSectionVisibility(),
   ]);
 
   const stats = [
@@ -73,20 +81,22 @@ export default async function HomePage() {
 
   return (
     <>
-      <HeroSection content={hero} services={services} />
-      <AboutSection content={about} />
-      <VisionMissionSection content={visionMission} />
-      <CapabilityMapSection data={capabilityMap} />
-      <WhySection copy={copy.why} points={whyPoints} stats={stats} />
-      <ClientsSection copy={copy.clients} clients={clients} />
-      <CtaSection content={copy.ctaBand} />
-      <ContactSection
-        copy={copy.contact}
-        settings={settings}
-        platformLinks={platformLinks}
-        submitLabel={PRIMARY_CTA_LABEL}
-      />
-      <LatestWorkOrb projects={latestWork} />
+      {visible.hero ? <HeroSection content={hero} services={services} /> : null}
+      {visible.about ? <AboutSection content={about} /> : null}
+      {visible.vision ? <VisionMissionSection content={visionMission} /> : null}
+      {showCapabilityMap(visible) ? <CapabilityMapSection data={capabilityMap} /> : null}
+      {visible.why ? <WhySection copy={copy.why} points={whyPoints} stats={stats} /> : null}
+      {visible.clients ? <ClientsSection copy={copy.clients} clients={clients} /> : null}
+      {visible.cta ? <CtaSection content={copy.ctaBand} /> : null}
+      {visible.contact ? (
+        <ContactSection
+          copy={copy.contact}
+          settings={settings}
+          platformLinks={platformLinks}
+          submitLabel={ctaLabel}
+        />
+      ) : null}
+      {visible["latest-work"] ? <LatestWorkOrb projects={latestWork} /> : null}
     </>
   );
 }

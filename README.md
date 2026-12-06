@@ -12,11 +12,19 @@ source of truth. The technical brief lives in `PROMPT.md`.
 
 ```bash
 npm install
-cp .env.example .env.local   # PowerShell: Copy-Item .env.example .env.local
+Copy-Item .env.example .env
+Copy-Item .env.example .env.local
+# Set AUTH_SECRET, INITIAL_ADMIN_EMAIL, INITIAL_ADMIN_PASSWORD
+docker compose up -d
+npx prisma generate
+npx prisma migrate dev --name init
+npx prisma db seed
 npm run dev
 ```
 
-Open <http://localhost:3000>.
+Open <http://localhost:3000> and <http://localhost:3000/admin/login>.
+
+CMS setup, schema, and security notes: [`docs/CMS.md`](docs/CMS.md).
 
 ---
 
@@ -25,8 +33,9 @@ Open <http://localhost:3000>.
 Pushes to `main` publish a static build via `.github/workflows/pages.yml`.
 The live URL is `https://<your-username>.github.io/jaisy-website/`.
 
-The contact form API is not available on Pages (static hosting only).
-Visitors can still use the listed phone / WhatsApp details.
+The contact form API and `/admin` CMS are not available on Pages (static
+hosting only). Visitors can still use the listed phone / WhatsApp details.
+A Node host plus Postgres is required for the admin panel.
 
 ### Requirements
 
@@ -45,6 +54,9 @@ Visitors can still use the listed phone / WhatsApp details.
 | `npm run start`     | Serve the production build                      |
 | `npm run lint`      | ESLint across the repo                          |
 | `npm run typecheck` | `tsc --noEmit` with strict settings             |
+| `npm test`          | Unit tests (auth, permissions, uploads)         |
+| `npm run db:migrate`| Create/apply Prisma migrations                  |
+| `npm run db:seed`   | Load existing website content + first admin     |
 
 ---
 
@@ -54,8 +66,8 @@ Visitors can still use the listed phone / WhatsApp details.
 | ---------------------- | -------- | ---------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SITE_URL` | No       | Public base URL used for metadata, canonicals, sitemap and OG tags. Defaults to `http://localhost:3000`. |
 
-Phase 2 variables (database, auth, storage, email) are listed and commented out
-in `.env.example`.
+CMS variables (`DATABASE_URL`, `AUTH_SECRET`, storage, initial admin) are
+listed in `.env.example`. Never commit real secrets. See `docs/CMS.md`.
 
 ---
 
@@ -64,8 +76,10 @@ in `.env.example`.
 ```
 src/
   app/                    App Router: layout, page, metadata routes, API routes
-    api/health/           Uptime probe
+    admin/                Cookie-gated CMS
+    api/health/           Uptime probe (includes DB check when CMS is on)
     api/public/inquiries/ Contact form endpoint (POST)
+    api/admin/            Auth-gated CMS APIs
   components/
     layout/               Preloader, navbar, footer, logo
     sections/             The 10 homepage sections
@@ -85,10 +99,8 @@ src/
 
 - **Server Components by default.** Interactivity is isolated into small client
   islands marked with `"use client"`.
-- **Pages never read content directly.** `src/app/page.tsx` calls async getters
-  from `@/lib/data`. In Phase 1 those getters return the static objects from
-  `@/lib/content`; in Phase 2 the same getters will query Prisma, so no page or
-  section component has to change.
+- **Pages never read content directly.** Public pages call `@/lib/data`. With
+  `DATABASE_URL` those getters read Prisma; without it they use `@/lib/content`.
 - **API layer is three-tiered:** Route Handler → Service → Repository. Every
   endpoint responds with `{ success, data?, error? }`.
 - **Validation is shared.** `src/lib/validation/inquiry.ts` powers both the
@@ -157,8 +169,7 @@ The gallery and lightbox pick them up automatically.
 - Honeypot field (`website`) silently discards bots
 - Fixed-window rate limit: 5 submissions per IP per 10 minutes
 - Input is sanitised before persistence
-- Phase 1 stores submissions in memory and logs them; Phase 2 will persist to
-  Postgres and send an email notification
+- When the CMS database is connected, submissions persist to Postgres and appear in `/admin`
 
 ---
 
@@ -174,15 +185,7 @@ The gallery and lightbox pick them up automatically.
 
 ---
 
-## Roadmap — Phase 2
+## CMS (Phase 2)
 
-Admin panel and database, per `PROMPT.md` §7:
-
-1. Prisma schema + Postgres
-2. Auth.js credentials login for staff
-3. CRUD screens for services, portfolio, clients, industries and site settings
-4. Inquiry inbox
-5. Point the getters in `src/lib/data` at the Prisma repositories
-
-The page and component layer is already decoupled from the content source, so
-Phase 2 is additive.
+Postgres + Prisma backend, `/admin` login, media library, and content APIs
+are implemented. Full operator notes live in `docs/CMS.md`.

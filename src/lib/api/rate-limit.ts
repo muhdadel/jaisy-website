@@ -1,3 +1,5 @@
+import { env } from "@/lib/env";
+
 /**
  * Minimal in-memory fixed-window rate limiter for the one publicly exposed
  * endpoint. Adequate for a single-instance deployment; swap for Upstash/Redis
@@ -44,9 +46,19 @@ export function rateLimit(
   };
 }
 
-/** Best-effort client IP resolution behind common proxy headers. */
-export function getClientIp(headers: Headers): string {
-  const forwarded = headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]!.trim();
-  return headers.get("x-real-ip") ?? "unknown";
+/**
+ * Client IP from X-Forwarded-For, read from the right: each trusted proxy
+ * appends the address it saw, so entries to the left are client-controlled.
+ * `trustedHops` is the number of proxies in front of the app (TRUST_PROXY_HOPS).
+ */
+export function getClientIp(headers: Headers, trustedHops = env.TRUST_PROXY_HOPS): string {
+  const forwarded = headers
+    .get("x-forwarded-for")
+    ?.split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (trustedHops > 0 && forwarded && forwarded.length > 0) {
+    return forwarded[Math.max(0, forwarded.length - trustedHops)]!;
+  }
+  return headers.get("x-real-ip")?.trim() || "unknown";
 }

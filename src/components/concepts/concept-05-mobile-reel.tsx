@@ -31,13 +31,14 @@ export function Concept05MobileReel({ data }: { data: ConceptPageData }) {
     [data.projects, viewSlug],
   );
   const lightbox = useLightbox(viewProjects.length);
+  const openLightbox = lightbox.open;
 
   useEffect(() => {
     if (pendingOpen.current === null) return;
     const index = pendingOpen.current;
     pendingOpen.current = null;
-    lightbox.open(index);
-  }, [viewSlug, lightbox.open]);
+    openLightbox(index);
+  }, [viewSlug, openLightbox]);
 
   useEffect(() => {
     const root = scrollerRef.current;
@@ -90,7 +91,7 @@ export function Concept05MobileReel({ data }: { data: ConceptPageData }) {
           <span className={accent.text}>
             {String(activeIndex + 1).padStart(2, "0")}
           </span>
-          <span className="text-white/25">
+          <span className="text-white/55">
             {" "}
             / {String(total).padStart(2, "0")}
           </span>
@@ -205,7 +206,7 @@ export function Concept05MobileReel({ data }: { data: ConceptPageData }) {
                     <p className="text-[0.58rem] font-bold uppercase tracking-[0.2em] text-fg-subtle">
                       {service.projectCount} projects
                     </p>
-                    <p className="text-[0.58rem] uppercase tracking-[0.16em] text-white/25">
+                    <p className="text-[0.58rem] uppercase tracking-[0.16em] text-white/55">
                       {next ? `Next · ${next.title}` : "End of reel"}
                     </p>
                   </div>

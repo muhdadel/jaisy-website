@@ -211,7 +211,7 @@ export function Concept05CapabilityMap({
                   <span
                     className={cn(
                       "block font-[family-name:var(--font-display)] text-[0.95rem] font-bold uppercase leading-tight tracking-[0.04em] transition-colors duration-200 xl:text-[1.05rem]",
-                      isActive ? "text-fg" : "text-white/35 hover:text-fg",
+                      isActive ? "text-fg" : "text-white/55 hover:text-fg",
                     )}
                   >
                     {item.title}
@@ -237,7 +237,7 @@ export function Concept05CapabilityMap({
                       "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[0.72rem] font-semibold transition-colors duration-200",
                       isConnected
                         ? cn(accent.border, accent.text, "bg-white/[0.03]")
-                        : "border-white/[0.07] text-white/25",
+                        : "border-white/[0.07] text-white/55",
                     )}
                   >
                     {industry.name}

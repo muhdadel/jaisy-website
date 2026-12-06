@@ -24,6 +24,7 @@ export const siteSettings: SiteSettings = {
   ],
   mapQuery: "Mokattam Central Plateau 4th District Building 6493 Cairo Egypt",
   closingLine: "Thank you.",
+  primaryCtaLabel: "Start Your Project",
   seo: {
     title: "Jaisy — Bringing Brands to Life",
     titleTemplate: "%s | Jaisy",

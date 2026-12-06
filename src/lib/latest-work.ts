@@ -4,10 +4,11 @@ import {
   getPortfolioItems,
   getServices,
 } from "@/lib/data";
+import { env } from "@/lib/env";
 
 /**
- * Three published projects, picked for distinct services, sectors, and
- * photography. Order is the featured sequence — not a new dataset.
+ * Fallback featured IDs used only when the CMS is not connected.
+ * Once seeded, Latest Work is driven by LatestWorkItem rows.
  */
 export const LATEST_WORK_IDS = [
   "pf-robot-egypt-booth",
@@ -19,8 +20,9 @@ export type LatestWorkProject = ConceptProject;
 
 export function pickLatestWork(
   projects: ConceptProject[],
+  ids: readonly string[] = LATEST_WORK_IDS,
 ): LatestWorkProject[] {
-  return LATEST_WORK_IDS.flatMap((id) => {
+  return ids.flatMap((id) => {
     const project = projects.find((item) => item.id === id);
     return project ? [project] : [];
   });
@@ -32,7 +34,15 @@ export async function loadLatestWork(): Promise<LatestWorkProject[]> {
     getIndustries(),
     getPortfolioItems(),
   ]);
-  return pickLatestWork(
-    buildConceptData(services, industries, items).projects,
+  const projects = buildConceptData(services, industries, items).projects;
+
+  if (!env.cmsEnabled) return pickLatestWork(projects);
+
+  const { cmsLatestWorkIds, cmsLatestWorkSettings } = await import(
+    "@/lib/data/cms-source"
   );
+  const settings = await cmsLatestWorkSettings();
+  if (!settings?.enabled) return [];
+  const ids = await cmsLatestWorkIds();
+  return pickLatestWork(projects, ids);
 }

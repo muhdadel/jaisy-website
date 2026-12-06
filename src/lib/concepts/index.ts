@@ -19,7 +19,7 @@ import type {
  * Values are `Industry.name` from `CONTENT.md` §A.6 so the copy stays
  * authoritative. Phase 2 should move this onto the `PortfolioItem` model.
  */
-const PROJECT_INDUSTRY: Record<string, string> = {
+export const PROJECT_INDUSTRY: Record<string, string> = {
   "pf-robot-egypt-booth": "Retail",
   "pf-ajour-bakery-signage": "Food & Beverage",
   "pf-dermactive-outdoor-stage": "Healthcare",
@@ -102,7 +102,10 @@ export function buildConceptData(
 
   const projects: ConceptProject[] = items.flatMap((item) => {
     const service = serviceBySlug.get(item.category);
-    const industry = industryByName.get(PROJECT_INDUSTRY[item.id] ?? "");
+    const industry =
+      industryByName.get(item.industryName ?? "") ??
+      industries.find((entry) => entry.id === item.industryId) ??
+      industryByName.get(PROJECT_INDUSTRY[item.id] ?? "");
     if (!service || !industry || !item.imageUrl) return [];
 
     return [

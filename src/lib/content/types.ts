@@ -8,25 +8,31 @@
 
 export type BrandAccent = "blue" | "pink" | "yellow";
 
-export type ServiceSlug =
-  | "exhibition-booths"
-  | "events-activations"
-  | "signage-solutions"
-  | "promotional-items-giveaways"
-  | "branding-visual-applications"
-  | "production-fabrication";
+export const SERVICE_SLUGS = [
+  "exhibition-booths",
+  "events-activations",
+  "signage-solutions",
+  "promotional-items-giveaways",
+  "branding-visual-applications",
+  "production-fabrication",
+] as const;
 
-export type IconKey =
-  | "booth"
-  | "event"
-  | "signage"
-  | "gift"
-  | "branding"
-  | "production"
-  | "end-to-end"
-  | "in-house"
-  | "custom"
-  | "team";
+export type ServiceSlug = (typeof SERVICE_SLUGS)[number] | string;
+
+export const ICON_KEYS = [
+  "booth",
+  "event",
+  "signage",
+  "gift",
+  "branding",
+  "production",
+  "end-to-end",
+  "in-house",
+  "custom",
+  "team",
+] as const;
+
+export type IconKey = (typeof ICON_KEYS)[number];
 
 export interface Service {
   id: string;
@@ -42,6 +48,8 @@ export interface Service {
   iconKey: IconKey;
   accent: BrandAccent;
   order: number;
+  ctaLabel?: string;
+  includedLabel?: string;
 }
 
 export interface WhyPoint {
@@ -69,6 +77,14 @@ export interface PortfolioItem {
   suggestedAsset: string;
   order: number;
   published: boolean;
+  industryId?: string;
+  industryName?: string;
+  media?: Array<{
+    url: string;
+    kind: "image" | "video";
+    caption: string;
+    alt: string;
+  }>;
 }
 
 export interface Industry {
@@ -166,6 +182,7 @@ export interface SiteSettings {
   addressLines: string[];
   mapQuery: string;
   closingLine: string;
+  primaryCtaLabel: string;
   seo: {
     title: string;
     titleTemplate: string;

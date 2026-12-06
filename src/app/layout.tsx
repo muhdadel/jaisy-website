@@ -1,16 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Footer } from "@/components/layout/footer";
-import { Navbar } from "@/components/layout/navbar";
-import { Preloader } from "@/components/layout/preloader";
 import { SiteReadyProvider } from "@/components/layout/site-ready-provider";
-import { TaglineBar } from "@/components/layout/tagline-bar";
-import { PRIMARY_CTA_LABEL } from "@/lib/content/site";
-import {
-  getHeroContent,
-  getNavItems,
-  getPlatformLinks,
-  getSiteSettings,
-} from "@/lib/data";
+import { getSiteSettings } from "@/lib/data";
 import { bodyFont, displayFont } from "@/lib/fonts";
 import "./globals.css";
 
@@ -59,12 +49,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [settings, navItems, platformLinks, hero] = await Promise.all([
-    getSiteSettings(),
-    getNavItems(),
-    getPlatformLinks(),
-    getHeroContent(),
-  ]);
+  const settings = await getSiteSettings();
 
   const organizationJsonLd = {
     "@context": "https://schema.org",
@@ -84,37 +69,14 @@ export default async function RootLayout({
 
   return (
     <html lang="en" className={`${displayFont.variable} ${bodyFont.variable}`}>
-      <body className="pb-9 antialiased">
+      <body className="antialiased">
         <script
           type="application/ld+json"
-          // Static, developer-authored JSON-LD — no user input is interpolated.
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(organizationJsonLd),
           }}
         />
-
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:rounded-full focus:bg-fg focus:px-5 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-ink-950"
-        >
-          Skip to content
-        </a>
-
-        <SiteReadyProvider>
-          <Preloader />
-          <Navbar
-            items={navItems}
-            ctaLabel={PRIMARY_CTA_LABEL}
-            platformLinks={platformLinks}
-          />
-          <main id="main">{children}</main>
-          <Footer
-            settings={settings}
-            navItems={navItems}
-            platformLinks={platformLinks}
-          />
-          <TaglineBar tagline={hero.eyebrow} />
-        </SiteReadyProvider>
+        <SiteReadyProvider>{children}</SiteReadyProvider>
       </body>
     </html>
   );

@@ -13,9 +13,28 @@ import {
   serviceOptions,
   type InquiryInput,
 } from "@/lib/validation/inquiry";
+import { platformLinks } from "@/lib/content/directory";
 import { cn } from "@/lib/utils/cn";
 
-type Status = "idle" | "submitting" | "success" | "error";
+type Status = "idle" | "submitting" | "success" | "handoff" | "error";
+
+/** Static hosts (GitHub Pages) have no API, so enquiries go out via WhatsApp. */
+const isStaticExport = process.env.NEXT_PUBLIC_STATIC_EXPORT === "true";
+const whatsappUrl = platformLinks.find((link) => link.platform === "whatsapp")?.url ?? "";
+
+function whatsappHandoffUrl(values: InquiryInput): string {
+  const lines = [
+    `New enquiry from ${values.fullName}`,
+    values.companyName ? `Company: ${values.companyName}` : null,
+    `Email: ${values.email}`,
+    `Phone: ${values.phone}`,
+    `Service: ${values.service}`,
+    values.preferredContact ? `Preferred contact: ${values.preferredContact}` : null,
+    "",
+    values.message,
+  ].filter((line): line is string => line !== null);
+  return `${whatsappUrl}?text=${encodeURIComponent(lines.join("\n"))}`;
+}
 
 const fieldBase =
   "w-full rounded-xl border bg-ink-850/70 px-4 py-3 text-sm text-fg placeholder:text-fg-subtle/60 " +
@@ -72,6 +91,7 @@ export function InquiryForm({
 }) {
   const [status, setStatus] = useState<Status>("idle");
   const [serverMessage, setServerMessage] = useState<string | null>(null);
+  const [handoffUrl, setHandoffUrl] = useState<string | null>(null);
 
   const {
     register,
@@ -86,9 +106,19 @@ export function InquiryForm({
   });
 
   const onSubmit = handleSubmit(async (values) => {
-    setStatus("submitting");
     setServerMessage(null);
 
+    if (isStaticExport) {
+      if (!values.website && whatsappUrl) {
+        const url = whatsappHandoffUrl(values);
+        setHandoffUrl(url);
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+      setStatus("handoff");
+      return;
+    }
+
+    setStatus("submitting");
     try {
       const apiBase = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
       const response = await fetch(`${apiBase}/api/public/inquiries`, {
@@ -127,7 +157,8 @@ export function InquiryForm({
     }
   });
 
-  if (status === "success") {
+  if (status === "success" || status === "handoff") {
+    const handoff = status === "handoff";
     return (
       <motion.div
         initial={{ opacity: 0, y: 12 }}
@@ -140,12 +171,23 @@ export function InquiryForm({
           <CheckCircle2 className="h-7 w-7" aria-hidden />
         </span>
         <h3 className="text-2xl font-bold tracking-tight">
-          Your message is on its way
+          {handoff ? "Almost there" : "Your message is on its way"}
         </h3>
         <p className="max-w-sm text-sm leading-relaxed text-fg-muted">
-          A member of the Jaisy team will get back to you shortly with next
-          steps. {successLine}
+          {handoff
+            ? "We opened WhatsApp with your details filled in. Press send there and the Jaisy team will reply shortly."
+            : `A member of the Jaisy team will get back to you shortly with next steps. ${successLine}`}
         </p>
+        {handoff && handoffUrl ? (
+          <a
+            href={handoffUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm font-semibold text-brand-blue underline-offset-4 hover:underline"
+          >
+            WhatsApp didn&apos;t open? Tap here.
+          </a>
+        ) : null}
         <Button
           variant="secondary"
           size="sm"

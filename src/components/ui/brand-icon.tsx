@@ -35,6 +35,6 @@ export function BrandIcon({
   className?: string;
   strokeWidth?: number;
 }) {
-  const Icon = icons[iconKey];
+  const Icon = icons[iconKey] ?? SlidersHorizontal;
   return <Icon className={className} strokeWidth={strokeWidth} aria-hidden />;
 }

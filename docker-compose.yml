@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: jaisy-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jaisy
+      POSTGRES_PASSWORD: jaisy
+      POSTGRES_DB: jaisy
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - jaisy_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jaisy -d jaisy"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  jaisy_pg:

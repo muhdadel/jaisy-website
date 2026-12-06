@@ -78,6 +78,7 @@ export function LatestWorkDrawer({
               <div className="flex overflow-hidden border border-r-0 border-white/12 bg-ink-950/90 backdrop-blur-xl">
                 <button
                   type="button"
+                  aria-label={`Open latest work: ${lead.title}`}
                   onClick={() => setOpen(true)}
                   className="flex w-14 flex-col items-center gap-3 py-4"
                 >
@@ -105,7 +106,7 @@ export function LatestWorkDrawer({
                   type="button"
                   aria-label="Hide latest work"
                   onClick={() => setHidden(true)}
-                  className="flex w-8 items-start justify-center border-l border-white/10 pt-3 text-white/30 hover:text-fg"
+                  className="flex w-8 items-start justify-center border-l border-white/10 pt-3 text-white/55 hover:text-fg"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -120,6 +121,7 @@ export function LatestWorkDrawer({
             >
               <button
                 type="button"
+                aria-label={`Open latest work: ${lead.title}`}
                 onClick={() => setOpen(true)}
                 className="flex items-center gap-3 pr-3"
               >
@@ -150,7 +152,7 @@ export function LatestWorkDrawer({
                 type="button"
                 aria-label="Hide latest work"
                 onClick={() => setHidden(true)}
-                className="flex w-9 items-center justify-center border-l border-white/10 text-white/30"
+                className="flex w-9 items-center justify-center border-l border-white/10 text-white/55"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

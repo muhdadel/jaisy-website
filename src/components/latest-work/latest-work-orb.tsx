@@ -115,7 +115,7 @@ export function LatestWorkOrb({
               type="button"
               aria-label="Hide latest work"
               onClick={() => setHidden(true)}
-              className="mx-auto mt-1 block text-[0.55rem] uppercase tracking-[0.14em] text-white/30 hover:text-fg-subtle"
+              className="mx-auto mt-1 block text-[0.55rem] uppercase tracking-[0.14em] text-white/55 hover:text-fg-subtle"
             >
               Dismiss
             </button>
@@ -208,7 +208,7 @@ export function LatestWorkOrb({
               <p className="mx-auto mt-3 max-w-lg text-sm text-fg-muted">
                 {current.caption}
               </p>
-              <p className="mt-4 text-[0.58rem] uppercase tracking-[0.16em] text-white/30">
+              <p className="mt-4 text-[0.58rem] uppercase tracking-[0.16em] text-white/55">
                 Select a circle · click the centre to open
               </p>
             </div>

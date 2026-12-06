@@ -53,8 +53,12 @@ export const inquirySchema = z.object({
     .min(10, "Tell us a little more about the project (10+ characters).")
     .max(4000, "Please keep the message under 4000 characters."),
   preferredContact: z.enum(contactMethods).optional(),
-  /** Invisible honeypot — real users never fill this in. */
-  website: z.string().max(0).optional().or(z.literal("")),
+  /**
+   * Invisible honeypot — real users never fill this in. Any value is accepted
+   * here so the service can silently discard the submission instead of
+   * telling the bot which field tripped it.
+   */
+  website: z.string().max(500).optional(),
 });
 
 export type InquiryInput = z.infer<typeof inquirySchema>;
